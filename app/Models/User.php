@@ -108,4 +108,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(Certificate::class);
     }
+
+    /**
+     * La candidature formateur de cet utilisateur.
+     */
+    public function candidature()
+    {
+        return $this->hasOne(Candidature::class);
+    }
 }
