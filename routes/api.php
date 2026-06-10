@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\CandidatureController;
+use App\Http\Controllers\API\CourseController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -18,6 +19,10 @@ Route::prefix('v1')->group(function () {
         Route::post('/connexion',   [AuthController::class, 'connexion']);
     });
 
+    // Routes publiques — cours
+    Route::get('/courses',      [CourseController::class, 'index']);
+    Route::get('/courses/{id}', [CourseController::class, 'show']);
+
     // Routes protégées — nécessitent un token valide
     Route::middleware('auth:sanctum')->group(function () {
 
@@ -29,16 +34,29 @@ Route::prefix('v1')->group(function () {
 
         // Candidatures formateur
         Route::prefix('candidatures')->group(function () {
-            // Étudiant — soumettre et voir sa candidature
-            Route::post('/',        [CandidatureController::class, 'soumettre']);
-            Route::get('/mon-statut', [CandidatureController::class, 'monStatut']);
+            Route::post('/',            [CandidatureController::class, 'soumettre']);
+            Route::get('/mon-statut',   [CandidatureController::class, 'monStatut']);
 
-            // Admin — gérer les candidatures
             Route::middleware('role:admin')->group(function () {
-                Route::get('/',                    [CandidatureController::class, 'listerTout']);
-                Route::patch('/{id}/approuver',    [CandidatureController::class, 'approuver']);
-                Route::patch('/{id}/refuser',      [CandidatureController::class, 'refuser']);
+                Route::get('/',                  [CandidatureController::class, 'listerTout']);
+                Route::patch('/{id}/approuver',  [CandidatureController::class, 'approuver']);
+                Route::patch('/{id}/refuser',    [CandidatureController::class, 'refuser']);
             });
+        });
+
+        // Cours — formateur
+        Route::middleware('role:formateur')->group(function () {
+            Route::post('/courses',                  [CourseController::class, 'store']);
+            Route::put('/courses/{id}',              [CourseController::class, 'update']);
+            Route::delete('/courses/{id}',           [CourseController::class, 'destroy']);
+            Route::patch('/courses/{id}/soumettre',  [CourseController::class, 'soumettre']);
+            Route::get('/mes-cours',                 [CourseController::class, 'mesCours']);
+        });
+
+        // Cours — admin
+        Route::middleware('role:admin')->group(function () {
+            Route::patch('/courses/{id}/publier',  [CourseController::class, 'publier']);
+            Route::patch('/courses/{id}/rejeter',  [CourseController::class, 'rejeter']);
         });
 
     });
